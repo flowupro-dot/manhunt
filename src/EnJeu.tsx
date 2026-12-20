@@ -125,7 +125,7 @@ interface Banniere {
   couleur: string
 }
 
-/** Bannière façon notification iOS : nouveau ping, début de la chasse, joker d'un coéquipier. */
+/** Bannière façon notification iOS : début de la chasse, joker d'un coéquipier (pas de bannière à chaque ping : elle cachait le chrono). */
 function useBanniere(props: PropsEcran, n: number, avance: boolean): Banniere | null {
   const { evenements, moi, joueurs } = props
   const [banniere, setBanniere] = useState<Banniere | null>(null)
@@ -137,14 +137,6 @@ function useBanniere(props: PropsEcran, n: number, avance: boolean): Banniere | 
     let nouvelle: Omit<Banniere, 'id'> | null = null
     if (p.avance && !avance) {
       nouvelle = { titre: 'La chasse commence !', texte: runner ? 'Les chasseurs sont lâchés. Cache-toi bien.' : 'Les runners ont pris leur avance. À vous de jouer.', icone: Hourglass, couleur: 'var(--orange)' }
-    } else if (n > p.n && n >= 1) {
-      const faux = runner && evenements.some((e) => e.type === 'faux' && e.joueur_id === moi.id && e.tick === n)
-      nouvelle = {
-        titre: `Ping n°${n}`,
-        texte: runner ? (faux ? 'Les chasseurs voient ta fausse position.' : 'Les chasseurs viennent de voir ta position.') : 'La position des runners est à jour.',
-        icone: Radar,
-        couleur: 'var(--bleu)',
-      }
     } else if (!runner) {
       const joker = evenements.find((e) => e.id > p.dernierEvt && e.type === 'joker_ping' && e.joueur_id !== moi.id)
       if (joker) {
